@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>系统安装向导 - Varxs Open API</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #07090e;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(14, 165, 233, 0.10) 0px, transparent 50%);
+      background-attachment: fixed;
+    }
+    .glass-card {
+      background: rgba(17, 24, 39, 0.65);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-input {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .glass-input:focus {
+      border-color: rgba(99, 102, 241, 0.7);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-100 font-sans flex flex-col justify-between antialiased selection:bg-brand-500 selection:text-white">
+
+  <!-- Header -->
+  <header class="border-b border-white/5 py-4 px-6 md:px-12 backdrop-blur-md bg-black/20 sticky top-0 z-50">
+    <div class="max-w-5xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-400 flex items-center justify-center shadow-lg shadow-brand-500/20 font-bold text-lg text-white">
+          V
+        </div>
+        <div>
+          <h1 class="text-base font-bold tracking-tight text-white flex items-center gap-2">
+            Varxs Open API
+            <span class="text-[10px] font-mono tracking-normal uppercase px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-400 border border-brand-500/20">
+              Setup Wizard
+            </span>
+          </h1>
+          <p class="text-xs text-slate-400">开放平台全自动初始化向导</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 text-xs text-slate-400">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 font-mono">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          Standalone Go Engine
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto p-4 md:p-8 flex flex-col justify-center my-6">
+
+    <!-- Stepper Tracker -->
+    <div class="mb-8">
+      <div class="grid grid-cols-4 gap-2 md:gap-4 text-center">
+        <!-- Step 1 Indicator -->
+        <div id="step-nav-1" class="step-nav flex flex-col items-center">
+          <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all bg-brand-500 text-white shadow-lg shadow-brand-500/30">
+            1
+          </div>
+          <span class="text-xs mt-2 font-medium text-brand-400">环境自检</span>
+        </div>
+        <!-- Step 2 Indicator -->
+        <div id="step-nav-2" class="step-nav flex flex-col items-center">
+          <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all bg-white/5 text-slate-400 border border-white/10">
+            2
+          </div>
+          <span class="text-xs mt-2 font-medium text-slate-400">数据库设置</span>
+        </div>
+        <!-- Step 3 Indicator -->
+        <div id="step-nav-3" class="step-nav flex flex-col items-center">
+          <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all bg-white/5 text-slate-400 border border-white/10">
+            3
+          </div>
+          <span class="text-xs mt-2 font-medium text-slate-400">系统与安全</span>
+        </div>
+        <!-- Step 4 Indicator -->
+        <div id="step-nav-4" class="step-nav flex flex-col items-center">
+          <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all bg-white/5 text-slate-400 border border-white/10">
+            4
+          </div>
+          <span class="text-xs mt-2 font-medium text-slate-400">完成锁定</span>
+        </div>
+      </div>
+      <!-- Progress Bar Track -->
+      <div class="w-full bg-white/5 h-1 mt-4 rounded-full overflow-hidden">
+        <div id="step-progress-bar" class="h-full bg-gradient-to-r from-brand-500 to-indigo-400 transition-all duration-300 w-1/4"></div>
+      </div>
+    </div>
+
+    <!-- Wizard Card -->
+    <div class="glass-card rounded-2xl p-6 md:p-8 shadow-2xl relative overflow-hidden">
+
+      <!-- STEP 1: Environment Check -->
+      <div id="step-pane-1" class="step-pane">
+        <div class="border-b border-white/5 pb-4 mb-6">
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <svg class="w-5 h-5 text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            第一步：运行环境与宿主自检
+          </h2>
+          <p class="text-sm text-slate-400 mt-1">系统将自动检测当前服务器运行环境、文件系统权限与安装锁状态。</p>
+        </div>
+
+        <div class="space-y-3 font-mono text-xs" id="env-list">
+          <div class="p-3.5 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between">
+            <span class="text-slate-300">操作系统 / 硬件架构</span>
+            <span id="env-os" class="text-slate-400">检测中...</span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between">
+            <span class="text-slate-300">Go 运行时版本</span>
+            <span id="env-go" class="text-slate-400">检测中...</span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between">
+            <span class="text-slate-300">当前工作目录写权限</span>
+            <span id="env-write" class="text-slate-400">检测中...</span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between">
+            <span class="text-slate-300">系统安装安全锁状态</span>
+            <span id="env-lock" class="text-slate-400">检测中...</span>
+          </div>
+        </div>
+
+        <div class="mt-8 flex justify-end">
+          <button id="btn-to-step-2" onclick="goToStep(2)" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-medium text-sm transition-all shadow-lg shadow-brand-500/25 flex items-center gap-2">
+            下一步：配置数据库
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Database Configuration -->
+      <div id="step-pane-2" class="step-pane hidden">
+        <div class="border-b border-white/5 pb-4 mb-6">
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <svg class="w-5 h-5 text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+            </svg>
+            第二步：MySQL 数据库参数
+          </h2>
+          <p class="text-sm text-slate-400 mt-1">请输入您的 MySQL 数据库连接信息，系统支持自动创建目标数据库并初始化表结构。</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">数据库主机 (Host)</label>
+            <input type="text" id="db-host" value="127.0.0.1" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm text-white placeholder-slate-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">端口 (Port)</label>
+            <input type="number" id="db-port" value="3306" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm text-white placeholder-slate-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">用户名 (User)</label>
+            <input type="text" id="db-user" value="root" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm text-white placeholder-slate-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">数据库密码 (Password)</label>
+            <input type="password" id="db-pass" placeholder="请输入数据库密码" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm text-white placeholder-slate-500">
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">数据库名称 (Database Name)</label>
+            <input type="text" id="db-name" value="varxs" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm text-white placeholder-slate-500">
+            <p class="text-[11px] text-slate-500 mt-1">若该数据库尚不存在，安装程序将在安装时自动为您创建 (utf8mb4 字符集)。</p>
+          </div>
+        </div>
+
+        <!-- Connection Test Feedback Alert -->
+        <div id="db-test-result" class="mt-5 hidden p-3.5 rounded-xl text-xs flex items-center justify-between border"></div>
+
+        <div class="mt-8 flex items-center justify-between">
+          <button onclick="goToStep(1)" class="px-5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-sm transition-all border border-white/5">
+            上一步
+          </button>
+          <div class="flex items-center gap-3">
+            <button id="btn-test-db" onclick="testDatabase()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-sm transition-all border border-white/10 flex items-center gap-2">
+              <span id="test-spinner" class="hidden w-3.5 h-3.5 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin"></span>
+              测试连接连通性
+            </button>
+            <button onclick="goToStep(3)" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-medium text-sm transition-all shadow-lg shadow-brand-500/25 flex items-center gap-2">
+              下一步
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: System & Security Configuration -->
+      <div id="step-pane-3" class="step-pane hidden">
+        <div class="border-b border-white/5 pb-4 mb-6">
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <svg class="w-5 h-5 text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            第三步：平台与安全选项
+          </h2>
+          <p class="text-sm text-slate-400 mt-1">配置 API 开放接口服务端口、外部网络访问基址及初始超级管理员。</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">API 监听端口</label>
+            <input type="text" id="sys-port" value="8080" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">API 服务公开地址 (Base URL)</label>
+            <input type="text" id="sys-base-url" value="https://api.varxs.com" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm text-white">
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Varxs 前端主站地址 (CORS 允许源)</label>
+            <input type="text" id="sys-frontend-url" value="https://varxs.com" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm text-white">
+          </div>
+          <div class="border-t border-white/5 pt-4 md:col-span-2 mt-2">
+            <h3 class="text-xs uppercase font-mono tracking-wider text-slate-400 mb-3">可选：超级管理员初始凭证</h3>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">管理员邮箱</label>
+            <input type="email" id="admin-email" placeholder="admin@varxs.com" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm text-white placeholder-slate-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">初始登录密码</label>
+            <input type="password" id="admin-password" placeholder="不填则使用数据库已有用户" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm text-white placeholder-slate-500">
+          </div>
+          <div class="md:col-span-2 mt-2">
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input type="checkbox" id="create-root-key" checked class="w-4 h-4 rounded text-brand-600 bg-white/5 border-white/10 focus:ring-brand-500">
+              <span class="text-xs text-slate-300">自动生成初始超级开发者 API Key (varxs_key_...)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="mt-8 flex items-center justify-between">
+          <button onclick="goToStep(2)" class="px-5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-sm transition-all border border-white/5">
+            上一步
+          </button>
+          <button id="btn-start-install" onclick="executeInstall()" class="px-7 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-500 hover:from-brand-500 hover:to-indigo-400 text-white font-semibold text-sm transition-all shadow-lg shadow-brand-500/30 flex items-center gap-2">
+            <span id="install-spinner" class="hidden w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+            立即开始全自动安装
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 4: Installation Progress & Result -->
+      <div id="step-pane-4" class="step-pane hidden">
+        <div class="text-center py-6">
+          <div id="success-icon" class="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 mx-auto flex items-center justify-center mb-4 shadow-xl shadow-emerald-500/10">
+            <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <h2 class="text-2xl font-bold text-white mb-2">🎉 安装与系统初始化已完成！</h2>
+          <p id="success-message" class="text-sm text-slate-400 max-w-lg mx-auto">
+            数据表结构迁移已执行完毕，环境变量与系统安全锁已生效，数据库连接池已热重载。
+          </p>
+
+          <!-- Generated Root API Key Card -->
+          <div id="root-key-box" class="hidden mt-6 p-4 rounded-xl bg-slate-900/80 border border-indigo-500/20 text-left max-w-xl mx-auto">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs text-indigo-400 font-medium">初始超级开发者 API Key（仅展示一次，请妥善保存）：</span>
+              <button onclick="copyRootKey()" class="text-xs text-slate-400 hover:text-white px-2 py-0.5 rounded bg-white/5">复制</button>
+            </div>
+            <div class="font-mono text-xs text-emerald-400 bg-black/50 p-2.5 rounded-lg select-all break-all" id="root-key-text">
+              varxs_key_...
+            </div>
+          </div>
+
+          <div class="mt-8 flex justify-center gap-4">
+            <a href="/docs" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-medium text-sm transition-all shadow-lg shadow-brand-500/25 flex items-center gap-2">
+              进入 API 接口交互文档
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="py-4 text-center text-xs text-slate-600 border-t border-white/5">
+    Varxs Open Platform &copy; 2026 &bull; High Performance API Engine
+  </footer>
+
+  <script>
+    let currentStep = 1;
+
+    // 页面加载自动获取环境自检信息
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await fetch('/install/api/env');
+        const data = await res.json();
+        if (data.code === 200) {
+          const env = data.data;
+          document.getElementById('env-os').textContent = `${env.os} (${env.arch})`;
+          document.getElementById('env-go').textContent = env.goVersion;
+          document.getElementById('env-write').innerHTML = env.writable 
+            ? '<span class="text-emerald-400 flex items-center gap-1">✔ 正常 (读写允许)</span>' 
+            : '<span class="text-rose-400 flex items-center gap-1">✖ 无写权限</span>';
+          document.getElementById('env-lock').innerHTML = env.installed 
+            ? '<span class="text-amber-400">已存在锁文件</span>' 
+            : '<span class="text-emerald-400">未锁定 (允许执行安装)</span>';
+        }
+      } catch (e) {
+        console.error('获取环境信息失败:', e);
+      }
+    });
+
+    function goToStep(step) {
+      document.querySelectorAll('.step-pane').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`step-pane-${step}`).classList.remove('hidden');
+
+      // Update Nav Indicators
+      for (let i = 1; i <= 4; i++) {
+        const navEl = document.getElementById(`step-nav-${i}`);
+        const circle = navEl.querySelector('div');
+        const text = navEl.querySelector('span');
+
+        if (i < step) {
+          circle.className = 'w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all bg-emerald-500 text-white';
+          circle.innerHTML = '✔';
+          text.className = 'text-xs mt-2 font-medium text-emerald-400';
+        } else if (i === step) {
+          circle.className = 'w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all bg-brand-500 text-white shadow-lg shadow-brand-500/30';
+          circle.innerHTML = i;
+          text.className = 'text-xs mt-2 font-medium text-brand-400';
+        } else {
+          circle.className = 'w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all bg-white/5 text-slate-400 border border-white/10';
+          circle.innerHTML = i;
+          text.className = 'text-xs mt-2 font-medium text-slate-400';
+        }
+      }
+
+      // Update Progress Bar
+      const progressMap = { 1: '25%', 2: '50%', 3: '75%', 4: '100%' };
+      document.getElementById('step-progress-bar').style.width = progressMap[step];
+      currentStep = step;
+    }
+
+    // 测试数据库连接
+    async function testDatabase() {
+      const btn = document.getElementById('btn-test-db');
+      const spinner = document.getElementById('test-spinner');
+      const resultBox = document.getElementById('db-test-result');
+
+      btn.disabled = true;
+      spinner.classList.remove('hidden');
+      resultBox.classList.add('hidden');
+
+      const payload = {
+        databaseHost: document.getElementById('db-host').value.trim(),
+        databasePort: document.getElementById('db-port').value.trim(),
+        databaseUser: document.getElementById('db-user').value.trim(),
+        databasePass: document.getElementById('db-pass').value,
+        databaseName: document.getElementById('db-name').value.trim(),
+      };
+
+      try {
+        const res = await fetch('/install/api/test-db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const resp = await res.json();
+
+        resultBox.classList.remove('hidden');
+        if (resp.code === 200) {
+          resultBox.className = 'mt-5 p-3.5 rounded-xl text-xs flex items-center justify-between border bg-emerald-500/10 border-emerald-500/20 text-emerald-400';
+          resultBox.innerHTML = `<span>✔ MySQL 连接成功！版本: ${resp.data.version}。目标库 ${resp.data.dbExists ? '已存在' : '不存在 (将自动建库)'}</span>`;
+        } else {
+          resultBox.className = 'mt-5 p-3.5 rounded-xl text-xs flex items-center justify-between border bg-rose-500/10 border-rose-500/20 text-rose-400';
+          resultBox.innerHTML = `<span>✖ 连接失败: ${resp.message}</span>`;
+        }
+      } catch (err) {
+        resultBox.classList.remove('hidden');
+        resultBox.className = 'mt-5 p-3.5 rounded-xl text-xs flex items-center justify-between border bg-rose-500/10 border-rose-500/20 text-rose-400';
+        resultBox.innerHTML = `<span>✖ 请求超时或网络错误: ${err.message}</span>`;
+      } finally {
+        btn.disabled = false;
+        spinner.classList.add('hidden');
+      }
+    }
+
+    // 执行全自动安装
+    async function executeInstall() {
+      const btn = document.getElementById('btn-start-install');
+      const spinner = document.getElementById('install-spinner');
+
+      btn.disabled = true;
+      spinner.classList.remove('hidden');
+
+      const payload = {
+        databaseHost: document.getElementById('db-host').value.trim(),
+        databasePort: document.getElementById('db-port').value.trim(),
+        databaseUser: document.getElementById('db-user').value.trim(),
+        databasePass: document.getElementById('db-pass').value,
+        databaseName: document.getElementById('db-name').value.trim(),
+        port: document.getElementById('sys-port').value.trim(),
+        baseUrl: document.getElementById('sys-base-url').value.trim(),
+        frontendUrl: document.getElementById('sys-frontend-url').value.trim(),
+        adminEmail: document.getElementById('admin-email').value.trim(),
+        adminPassword: document.getElementById('admin-password').value,
+        createRootKey: document.getElementById('create-root-key').checked,
+      };
+
+      try {
+        const res = await fetch('/install/api/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const resp = await res.json();
+
+        if (resp.code === 200) {
+          goToStep(4);
+          document.getElementById('success-message').textContent = resp.message;
+          if (resp.data && resp.data.rootApiKey) {
+            document.getElementById('root-key-box').classList.remove('hidden');
+            document.getElementById('root-key-text').textContent = resp.data.rootApiKey;
+          }
+        } else {
+          alert('安装失败: ' + resp.message);
+        }
+      } catch (err) {
+        alert('安装执行发生网络错误: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        spinner.classList.add('hidden');
+      }
+    }
+
+    function copyRootKey() {
+      const text = document.getElementById('root-key-text').textContent.trim();
+      navigator.clipboard.writeText(text).then(() => {
+        alert('API Key 已复制到剪贴板！');
+      });
+    }
+  </script>
+</body>
+</html>

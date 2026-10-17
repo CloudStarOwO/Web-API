@@ -18,12 +18,8 @@ const OpenAPISpecJSON = `{
       "description": "Varxs API 生产服务端"
     },
     {
-      "url": "https://varxs.com",
-      "description": "Varxs 官方站点"
-    },
-    {
-      "url": "https://www.varxs.com",
-      "description": "Varxs 官方镜像站点"
+      "url": "http://localhost:8080",
+      "description": "本地开发/调试地址"
     }
   ],
   "security": [
@@ -71,20 +67,6 @@ const OpenAPISpecJSON = `{
           "lastUsedAt": { "type": "string", "format": "date-time", "nullable": true },
           "createdAt": { "type": "string", "format": "date-time" }
         }
-      },
-      "ServiceItem": {
-        "type": "object",
-        "properties": {
-          "id": { "type": "string", "example": "auth-passkey" },
-          "name": { "type": "string", "example": "Passkey 生物认证套件" },
-          "description": { "type": "string" },
-          "category": { "type": "string", "example": "Identity & Security" },
-          "status": { "type": "string", "example": "active" },
-          "features": {
-            "type": "array",
-            "items": { "type": "string" }
-          }
-        }
       }
     }
   },
@@ -103,6 +85,89 @@ const OpenAPISpecJSON = `{
                 "schema": { "$ref": "#/components/schemas/StandardResponse" }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "summary": "API v1 专用健康探针",
+        "description": "同根探针，供负载均衡探活与网关健康检查专用。",
+        "tags": ["System"],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "探针就绪"
+          }
+        }
+      }
+    },
+    "/api/v1/user/me": {
+      "get": {
+        "summary": "获取当前 API Key 绑定的用户信息",
+        "description": "根据请求头传递的 Bearer API Key 验证并返回关联用户的脱敏身份信息。",
+        "tags": ["User & Auth"],
+        "security": [
+          { "BearerAuth": [] }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功返回当前用户档案",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/StandardResponse" },
+                    {
+                      "properties": {
+                        "data": { "$ref": "#/components/schemas/UserDTO" }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "API Key 无效、已吊销或未提供 Authorization 头"
+          },
+          "403": {
+            "description": "用户账号处于封禁状态"
+          }
+        }
+      }
+    },
+    "/api/v1/keys": {
+      "get": {
+        "summary": "查询当前用户的 API Key 列表",
+        "description": "查询当前用户创建的所有 API Key（脱敏显示前缀），并返回最后调用时间与创建时间。",
+        "tags": ["User & Auth"],
+        "security": [
+          { "BearerAuth": [] }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功返回密钥列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/StandardResponse" },
+                    {
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": { "$ref": "#/components/schemas/ApiKeyDTO" }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未授权"
           }
         }
       }

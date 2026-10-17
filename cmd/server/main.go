@@ -60,7 +60,6 @@ func main() {
 	router.GET("/install", handlers.ServeInstallPage)
 	installGroup := router.Group("/install/api")
 	{
-		installGroup.GET("/env", handlers.GetInstallEnv)
 		installGroup.POST("/test-db", handlers.TestDatabaseHandler)
 		installGroup.POST("/run", handlers.PerformInstallHandler)
 	}

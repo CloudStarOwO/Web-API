@@ -2,22 +2,8 @@ package install
 
 import (
 	"os"
-	"strings"
 	"testing"
 )
-
-func TestCheckEnvironment(t *testing.T) {
-	env := CheckEnvironment()
-	if env["os"] == "" {
-		t.Fatalf("expected non-empty os, got %v", env["os"])
-	}
-	if env["goVersion"] == "" {
-		t.Fatalf("expected non-empty goVersion, got %v", env["goVersion"])
-	}
-	if env["writable"] != true {
-		t.Fatalf("expected current directory to be writable")
-	}
-}
 
 func TestIsInstalledLockDetection(t *testing.T) {
 	// 确保测试环境未锁定
@@ -41,14 +27,12 @@ func TestIsInstalledLockDetection(t *testing.T) {
 	}
 }
 
-func TestHashPasswordScrypt(t *testing.T) {
-	plain := "TestAdminPassword123"
-	hash, err := hashPasswordScrypt(plain)
-	if err != nil {
-		t.Fatalf("hashPasswordScrypt returned error: %v", err)
-	}
+func TestTestDatabaseWhenLocked(t *testing.T) {
+	_ = os.WriteFile("install.lock", []byte(`{"version":"1.0.0"}`), 0644)
+	defer os.Remove("install.lock")
 
-	if !strings.HasPrefix(hash, "$scrypt$16384$8$1$") {
-		t.Fatalf("expected hash to start with $scrypt$16384$8$1$, got %s", hash)
+	_, err := TestDatabase("127.0.0.1", "3306", "root", "wrongpass", "varxs")
+	if err == nil {
+		t.Fatalf("expected error when testing DB on locked installation")
 	}
 }

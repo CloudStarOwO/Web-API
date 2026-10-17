@@ -8,26 +8,16 @@ import (
 	"varxs-api/internal/models"
 )
 
-// ServeInstallPage 渲染系统安装向导 UI (若已安装则硬阻断并返回 404)
+// ServeInstallPage 渲染数据库配置界面 (若已锁定则返回 404)
 func ServeInstallPage(c *gin.Context) {
 	if install.IsInstalled() {
-		c.String(http.StatusNotFound, "404 Not Found: 系统已完成安装并锁定。如需重装请先删除服务器上的 install.lock 文件。")
+		c.String(http.StatusNotFound, "404 Not Found: 系统已完成数据库配置并锁定。如需重新配置请先删除服务器上的 install.lock 文件。")
 		return
 	}
 
 	c.Header("Content-Type", "text/html; charset=utf-8")
 	c.Header("Cache-Control", "no-cache, no-store, must-revalidate")
 	c.String(http.StatusOK, install.InstallHTML)
-}
-
-// GetInstallEnv 获取当前宿主环境自检指标
-func GetInstallEnv(c *gin.Context) {
-	if install.IsInstalled() {
-		c.JSON(http.StatusForbidden, models.Fail(403, "系统已完成安装，禁止访问安装探针"))
-		return
-	}
-
-	c.JSON(http.StatusOK, models.Success(install.CheckEnvironment()))
 }
 
 type TestDBPayload struct {
@@ -38,10 +28,10 @@ type TestDBPayload struct {
 	DatabaseName string `json:"databaseName"`
 }
 
-// TestDatabaseHandler 测试 MySQL 连接与版本
+// TestDatabaseHandler 测试 MySQL 数据库连通性
 func TestDatabaseHandler(c *gin.Context) {
 	if install.IsInstalled() {
-		c.JSON(http.StatusForbidden, models.Fail(403, "系统已安装锁定"))
+		c.JSON(http.StatusForbidden, models.Fail(403, "系统已完成配置并锁定"))
 		return
 	}
 
@@ -57,25 +47,25 @@ func TestDatabaseHandler(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, models.Success(data, "MySQL 连通性测试通过"))
+	c.JSON(http.StatusOK, models.Success(data, "数据库连接成功"))
 }
 
-// PerformInstallHandler 执行全自动一键初始化
+// PerformInstallHandler 保存数据库配置、锁定并热重载
 func PerformInstallHandler(c *gin.Context) {
 	if install.IsInstalled() {
-		c.JSON(http.StatusForbidden, models.Fail(403, "系统已安装锁定，严禁重复执行"))
+		c.JSON(http.StatusForbidden, models.Fail(403, "系统已完成配置并锁定，严禁重复提交"))
 		return
 	}
 
 	var req install.InstallRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, models.Fail(400, "安装请求参数解析失败: "+err.Error()))
+		c.JSON(http.StatusBadRequest, models.Fail(400, "请求参数解析失败: "+err.Error()))
 		return
 	}
 
 	resp, err := install.RunInstallation(req)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, models.Fail(500, err.Error()))
+		c.JSON(http.StatusBadRequest, models.Fail(400, err.Error()))
 		return
 	}
 

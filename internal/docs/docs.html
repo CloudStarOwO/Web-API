@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Varxs API 文档与开发沙箱</title>
+  <link rel="icon" type="image/webp" href="https://static.varxs.com/img/dark_icon.webp" />
+  <style>
+    :root {
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      
+      --bg: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-card: #ffffff;
+      --border: #e2e8f0;
+      --border-subtle: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --text-subtle: #94a3b8;
+      
+      --header-bg: rgba(255, 255, 255, 0.85);
+      --logo-filter: none;
+      --btn-primary-bg: #0f172a;
+      --btn-primary-text: #ffffff;
+      --btn-primary-hover: #334155;
+      
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      
+      --badge-get-bg: rgba(16, 185, 129, 0.1);
+      --badge-get-text: #059669;
+      --badge-get-border: rgba(16, 185, 129, 0.25);
+      
+      --badge-post-bg: rgba(14, 165, 233, 0.1);
+      --badge-post-text: #0284c7;
+      --badge-post-border: rgba(14, 165, 233, 0.25);
+      
+      --badge-auth-bg: rgba(245, 158, 11, 0.1);
+      --badge-auth-text: #d97706;
+      --badge-auth-border: rgba(245, 158, 11, 0.25);
+    }
+
+    html.dark {
+      --bg: #09090b;
+      --bg-subtle: #121215;
+      --bg-card: #141418;
+      --border: #27272a;
+      --border-subtle: #1e1e24;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-subtle: #71717a;
+      
+      --header-bg: rgba(9, 9, 11, 0.85);
+      --logo-filter: brightness(0) invert(1);
+      --btn-primary-bg: #ffffff;
+      --btn-primary-text: #09090b;
+      --btn-primary-hover: #e4e4e7;
+      
+      --code-bg: #09090b;
+      --code-text: #f4f4f5;
+      
+      --badge-get-bg: rgba(16, 185, 129, 0.15);
+      --badge-get-text: #34d399;
+      --badge-get-border: rgba(16, 185, 129, 0.3);
+      
+      --badge-post-bg: rgba(56, 189, 248, 0.15);
+      --badge-post-text: #38bdf8;
+      --badge-post-border: rgba(56, 189, 248, 0.3);
+      
+      --badge-auth-bg: rgba(251, 191, 36, 0.15);
+      --badge-auth-text: #fbbf24;
+      --badge-auth-border: rgba(251, 191, 36, 0.3);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      transition: background 0.2s ease, color 0.2s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 顶部导航 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 56px;
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand img {
+      height: 22px;
+      width: auto;
+      filter: var(--logo-filter);
+      transition: filter 0.2s;
+    }
+    .version-tag {
+      font-size: 11px;
+      font-family: var(--mono);
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .theme-toggle {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .theme-toggle:hover {
+      color: var(--text);
+      border-color: var(--text-muted);
+    }
+    .nav-link {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+    .nav-link:hover { color: var(--text); }
+    .btn-portal {
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      padding: 6px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: opacity 0.15s;
+    }
+    .btn-portal:hover { opacity: 0.9; }
+
+    /* 布局 */
+    .container {
+      display: flex;
+      max-width: 1440px;
+      margin: 0 auto;
+      min-height: calc(100vh - 56px);
+    }
+
+    /* 侧边栏 */
+    aside {
+      width: 280px;
+      position: sticky;
+      top: 56px;
+      height: calc(100vh - 56px);
+      overflow-y: auto;
+      border-right: 1px solid var(--border);
+      padding: 1.25rem 1rem;
+      flex-shrink: 0;
+    }
+    .search-box {
+      margin-bottom: 1.25rem;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-input:focus {
+      border-color: var(--text);
+    }
+    .nav-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-subtle);
+      margin: 1rem 0 0.4rem 0.5rem;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 500;
+      transition: all 0.12s;
+    }
+    .nav-item:hover {
+      background: var(--bg-subtle);
+      color: var(--text);
+    }
+    .nav-item.active {
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* 主内容区 */
+    main {
+      flex: 1;
+      padding: 2.5rem 3rem;
+      max-width: 1020px;
+      overflow-x: hidden;
+    }
+
+    /* 欢迎横幅 */
+    .hero {
+      margin-bottom: 2.5rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+    .hero p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 720px;
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-family: var(--mono);
+      color: var(--text);
+    }
+    .copy-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-subtle);
+      cursor: pointer;
+      font-size: 11px;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .copy-btn:hover { color: var(--text); }
+
+    /* 全局 API Key 输入卡片 */
+    .auth-banner {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-top: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .auth-banner-title {
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .auth-input-wrapper {
+      display: flex;
+      gap: 8px;
+    }
+    .auth-input {
+      flex: 1;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-family: var(--mono);
+      color: var(--text);
+      outline: none;
+    }
+    .auth-input:focus { border-color: var(--text); }
+    .auth-hint {
+      font-size: 11px;
+      color: var(--text-subtle);
+    }
+
+    /* 接口卡片 */
+    .endpoint-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      scroll-margin-top: 72px;
+      transition: border-color 0.2s;
+    }
+    .endpoint-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .endpoint-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      font-size: 11px;
+      font-family: var(--mono);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .badge.get {
+      background: var(--badge-get-bg);
+      color: var(--badge-get-text);
+      border: 1px solid var(--badge-get-border);
+    }
+    .badge.post {
+      background: var(--badge-post-bg);
+      color: var(--badge-post-text);
+      border: 1px solid var(--badge-post-border);
+    }
+    .badge.auth {
+      background: var(--badge-auth-bg);
+      color: var(--badge-auth-text);
+      border: 1px solid var(--badge-auth-border);
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .badge.public {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .endpoint-path {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .endpoint-summary {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.35rem;
+    }
+    .endpoint-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+      line-height: 1.5;
+    }
+
+    /* 代码块与响应区 */
+    .spec-block {
+      margin-bottom: 1rem;
+    }
+    .spec-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-subtle);
+      margin-bottom: 6px;
+    }
+    .code-block {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      position: relative;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    .code-copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      font-size: 11px;
+      padding: 3px 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .code-copy-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+    /* 在线调试区域 */
+    .sandbox {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 1rem;
+    }
+    .sandbox-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .sandbox-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .sandbox-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-send {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border: none;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: opacity 0.15s;
+    }
+    .btn-send:hover { opacity: 0.85; }
+    .btn-send:disabled { opacity: 0.5; cursor: not-allowed; }
+    .sandbox-result {
+      margin-top: 10px;
+      display: none;
+    }
+    .sandbox-result-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-family: var(--mono);
+    }
+    .res-status-ok {
+      color: #10b981;
+      font-weight: 700;
+    }
+    .res-status-err {
+      color: #ef4444;
+      font-weight: 700;
+    }
+    .res-time {
+      color: var(--text-subtle);
+    }
+    .sandbox-textarea {
+      width: 100%;
+      height: 70px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 8px;
+      resize: vertical;
+      margin-bottom: 8px;
+      outline: none;
+    }
+    .sandbox-textarea:focus { border-color: var(--text); }
+
+    @media (max-width: 860px) {
+      aside { display: none; }
+      main { padding: 1.5rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <header>
+    <a href="/docs" class="brand">
+      <img src="https://static.varxs.com/img/dark_logo.webp" alt="Varxs Logo" />
+      <span class="version-tag">v1.0.0</span>
+    </a>
+    <div class="header-actions">
+      <button id="theme-btn" class="theme-toggle" title="切换亮/暗模式" onclick="toggleTheme()">
+        <svg id="theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+      </button>
+      <a href="https://varxs.com" class="nav-link" target="_blank">返回官网首页</a>
+      <a href="https://varxs.com/profile" class="btn-portal" target="_blank">获取 API Key</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- 侧边栏 -->
+    <aside>
+      <div class="search-box">
+        <input type="text" id="search-input" class="search-input" placeholder="搜索接口 (例如: health)..." oninput="filterEndpoints(this.value)">
+      </div>
+
+      <div class="nav-group-title">概览</div>
+      <a href="#overview" class="nav-item active">平台使用指南</a>
+
+      <div class="nav-group-title">系统接口</div>
+      <a href="#ep-health" class="nav-item" data-path="/health"><span class="badge get">GET</span>/health</a>
+
+    </aside>
+
+    <!-- 主内容 -->
+    <main>
+      <!-- 概览 -->
+      <section id="overview" class="hero">
+        <h1>Varxs 开放平台接口参考</h1>
+        <p>高性能现代开发者接口体系，提供微秒级 API Key 鉴权、用户与通行密钥数据联动、健康探针与开放平台公共指标服务。</p>
+        
+        <div class="meta-bar">
+          <div class="meta-pill">
+            <span>基准地址:</span>
+            <code id="base-url">https://api.varxs.com</code>
+            <button class="copy-btn" onclick="copyBaseUrl()">复制</button>
+          </div>
+          <div class="meta-pill">
+            <span>鉴权格式:</span>
+            <code>Authorization: Bearer varxs_key_...</code>
+          </div>
+        </div>
+
+        <div class="auth-banner">
+          <div class="auth-banner-title">
+            <span>🔑 快速调试凭据 (Global API Key)</span>
+          </div>
+          <div class="auth-input-wrapper">
+            <input type="text" id="global-key-input" class="auth-input" placeholder="输入您的密钥 (例如: varxs_key_...)" onchange="saveGlobalKey(this.value)">
+            <button class="btn-send" onclick="applyGlobalKey()">保存凭据</button>
+          </div>
+          <div class="auth-hint">在此输入 Key 后，页面内所有受保护接口在线调试时将自动携带该凭据，保存在本地浏览器中。</div>
+        </div>
+      </section>
+
+      <!-- 端点 1: GET /health -->
+      <section id="ep-health" class="endpoint-card" data-keywords="health 探针 系统 监控">
+        <div class="endpoint-header">
+          <div class="endpoint-title-row">
+            <span class="badge get">GET</span>
+            <span class="endpoint-path">/health</span>
+          </div>
+          <span class="badge public">公开访问</span>
+        </div>
+        <div class="endpoint-summary">系统健康探针与运行时指标</div>
+        <div class="endpoint-desc">监控 API 服务健康状态、协程并发数、系统内存占用及 MySQL 数据库连通性。</div>
+
+        <div class="spec-block">
+          <div class="spec-title">响应示例 (200 OK)</div>
+          <div class="code-block">
+            <button class="code-copy-btn" onclick="copySnippet(this)">复制</button>
+<pre>{
+  "code": 200,
+  "message": "Varxs API Gateway is Healthy",
+  "data": {
+    "status": "UP",
+    "uptime_seconds": 3600,
+    "goroutines": 12,
+    "memory_alloc_mb": "4.21 MB",
+    "database": {
+      "status": "connected",
+      "open_connections": 2,
+      "in_use": 0
+    }
+  },
+  "timestamp": 1776081600
+}</pre>
+          </div>
+        </div>
+
+        <div class="sandbox">
+          <div class="sandbox-header">
+            <span class="sandbox-title">在线沙箱调试</span>
+            <button class="btn-send" onclick="runTest('GET', '/health', false, 'res-health')">发送请求</button>
+          </div>
+          <div id="res-health" class="sandbox-result">
+            <div class="sandbox-result-bar">
+              <span class="res-status"></span>
+              <span class="res-time"></span>
+            </div>
+            <div class="code-block"><pre><code></code></pre></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // 1. 主题切换
+    function applyTheme(isDark) {
+      if (isDark) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('theme-icon').innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.getElementById('theme-icon').innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+      }
+    }
+    function toggleTheme() {
+      const isDark = !document.documentElement.classList.contains('dark');
+      localStorage.setItem('vx_theme', isDark ? 'dark' : 'light');
+      applyTheme(isDark);
+    }
+    const savedTheme = localStorage.getItem('vx_theme');
+    if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      applyTheme(true);
+    } else {
+      applyTheme(false);
+    }
+
+    // 2. 全局 Key 管理
+    const keyInput = document.getElementById('global-key-input');
+    const storedKey = localStorage.getItem('vx_api_key') || '';
+    if (storedKey) keyInput.value = storedKey;
+
+    function saveGlobalKey(val) {
+      localStorage.setItem('vx_api_key', val.trim());
+    }
+    function applyGlobalKey() {
+      saveGlobalKey(keyInput.value);
+      alert('凭据已成功保存！');
+    }
+
+    // 3. 复制功能
+    function copyBaseUrl() {
+      const url = document.getElementById('base-url').innerText;
+      copyText(url);
+    }
+    function copyText(str) {
+      navigator.clipboard.writeText(str);
+      alert('已复制到剪贴板: ' + str);
+    }
+    // 动态同步 Base URL（优先当前页面域名，否则默认 https://api.varxs.com）
+    try {
+      if (window.location && window.location.origin) {
+        document.getElementById('base-url').innerText = window.location.origin;
+      }
+    } catch (_) {}
+    function copySnippet(btn) {
+      const code = btn.nextElementSibling.innerText;
+      navigator.clipboard.writeText(code);
+      btn.innerText = '已复制';
+      setTimeout(() => btn.innerText = '复制', 1500);
+    }
+
+    // 4. 实时搜索过滤
+    function filterEndpoints(q) {
+      const query = q.trim().toLowerCase();
+      const cards = document.querySelectorAll('.endpoint-card');
+      const navItems = document.querySelectorAll('.nav-item[data-path]');
+      cards.forEach(c => {
+        const text = (c.innerText + ' ' + (c.getAttribute('data-keywords') || '')).toLowerCase();
+        c.style.display = text.includes(query) ? 'block' : 'none';
+      });
+      navItems.forEach(n => {
+        const path = (n.getAttribute('data-path') || '').toLowerCase();
+        const text = n.innerText.toLowerCase();
+        n.style.display = (path.includes(query) || text.includes(query)) ? 'flex' : 'none';
+      });
+    }
+
+    // 5. 在线调试执行器
+    async function runTest(method, path, requiresAuth, resultId) {
+      const resContainer = document.getElementById(resultId);
+      const statusEl = resContainer.querySelector('.res-status');
+      const timeEl = resContainer.querySelector('.res-time');
+      const codeEl = resContainer.querySelector('code');
+
+      resContainer.style.display = 'block';
+      statusEl.className = 'res-status';
+      statusEl.innerText = '正在请求...';
+      timeEl.innerText = '';
+      codeEl.innerText = '发送请求中...';
+
+      const headers = {};
+      if (requiresAuth) {
+        const key = (document.getElementById('global-key-input').value || '').trim();
+        if (!key) {
+          statusEl.className = 'res-status res-status-err';
+          statusEl.innerText = '未提供 API Key';
+          codeEl.innerText = '错误: 请先在页面顶部输入您的 API Key (varxs_key_...)';
+          return;
+        }
+        headers['Authorization'] = 'Bearer ' + key;
+      }
+
+      const t0 = performance.now();
+      try {
+        const res = await fetch(path, { method, headers });
+        const t1 = performance.now();
+        const duration = (t1 - t0).toFixed(1);
+
+        statusEl.className = 'res-status ' + (res.ok ? 'res-status-ok' : 'res-status-err');
+        statusEl.innerText = res.status + ' ' + res.statusText;
+        timeEl.innerText = duration + ' ms';
+
+        const json = await res.json();
+        codeEl.innerText = JSON.stringify(json, null, 2);
+      } catch (err) {
+        statusEl.className = 'res-status res-status-err';
+        statusEl.innerText = 'Network Error';
+        codeEl.innerText = String(err);
+      }
+  </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+[Unit]
+Description=Varxs Open API Gateway Service
+After=network.target mysql.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/var/www/varxs-api
+ExecStart=/var/www/varxs-api/bin/varxs-api-linux
+Restart=on-failure
+RestartSec=5s
+EnvironmentFile=/var/www/varxs-api/.env
+
+[Install]
+WantedBy=multi-user.target
+
